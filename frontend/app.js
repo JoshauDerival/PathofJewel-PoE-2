@@ -37,16 +37,139 @@ function similarityClass(value) {
   return "sim-low";
 }
 
-async function loadStatus() {
-  try {
-    const response = await fetch(`${API_BASE}/`);
-    const info = await response.json();
-    const source = info.provider === "poe" ? `live trade, league “${info.league}”` : "sample listings (mock mode)";
-    $("status").textContent = `Pricing against ${source}.`;
-  } catch {
-    $("status").textContent = "Cannot reach the API. Is the server running?";
+let current = null; // settings as the server last reported them
+let leagues = [];
+const OTHER_LEAGUE = "__other__";
+
+async function api(path, options) {
+  const response = await fetch(`${API_BASE}${path}`, options);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = typeof data.detail === "string" ? data.detail : data.detail && JSON.stringify(data.detail);
+    throw new Error(detail || `Request failed (${response.status})`);
   }
+  return data;
 }
+
+function setStatus(message, warn = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("warn", warn);
+}
+
+function describeSource() {
+  return current.provider === "poe" ? `live trade, league “${current.league}”` : "sample listings (offline)";
+}
+
+async function saveSettings(changes, message) {
+  try {
+    current = await api("/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(changes),
+    });
+  } catch (error) {
+    setStatus(`Could not save the setting: ${error.message}`, true);
+    showSettings();
+    return;
+  }
+  showSettings();
+  setStatus(message || `Pricing against ${describeSource()}.`);
+  const saved = $("saved");
+  saved.hidden = false;
+  clearTimeout(saveSettings.timer);
+  saveSettings.timer = setTimeout(() => (saved.hidden = true), 1500);
+}
+
+function fillLeagues() {
+  const select = $("set-league");
+  const names = [...leagues];
+  if (current.league && !names.includes(current.league)) names.push(current.league);
+  select.replaceChildren(
+    ...names.map((name) => {
+      const option = el("option", leagues.includes(name) || !leagues.length ? name : `${name} (not listed)`);
+      option.value = name;
+      return option;
+    }),
+  );
+  const other = el("option", "Other…");
+  other.value = OTHER_LEAGUE;
+  select.append(other);
+  select.value = current.league;
+}
+
+function showSettings() {
+  $("settings").classList.toggle("mock", current.provider !== "poe");
+  $("set-provider").value = current.provider;
+  $("set-status").value = current.listing_status;
+  $("set-limit").value = current.fetch_limit;
+  $("set-sessid").value = "";
+  $("set-sessid").placeholder = current.poesessid_set ? "saved: type a new one, or save empty to clear" : "not set";
+  $("settings-file").textContent = `Settings are saved in ${current.settings_file}`;
+  fillLeagues();
+}
+
+// The softcore challenge league, which is where most listings are.
+function currentChallengeLeague() {
+  return leagues.find((name) => !/^(standard|hardcore)$/i.test(name) && !/^(hc|hardcore|ssf)\b/i.test(name)) || leagues[0];
+}
+
+async function loadLeagues() {
+  if (current.provider !== "poe") return;
+  try {
+    leagues = (await api("/leagues")).leagues || [];
+  } catch (error) {
+    leagues = [];
+    fillLeagues();
+    setStatus(`Pricing against ${describeSource()}. Could not load the league list: ${error.message}`, true);
+    return;
+  }
+  fillLeagues();
+  if (!leagues.length || leagues.includes(current.league) && current.league_chosen) {
+    setStatus(`Pricing against ${describeSource()}.`);
+    return;
+  }
+  // First run, or the saved league has ended: move to the current league.
+  const pick = currentChallengeLeague();
+  const message = current.league_chosen
+    ? `League “${current.league}” is no longer on the trade site, so switched to “${pick}”.`
+    : `Using the current league, “${pick}”. Change it above at any time.`;
+  await saveSettings({ league: pick }, message);
+}
+
+async function loadSettings() {
+  try {
+    current = await api("/settings");
+  } catch {
+    setStatus("Cannot reach the API. Is the server running?", true);
+    return;
+  }
+  showSettings();
+  setStatus(`Pricing against ${describeSource()}.`);
+  await loadLeagues();
+}
+
+$("set-provider").addEventListener("change", async (event) => {
+  await saveSettings({ provider: event.target.value });
+  await loadLeagues();
+});
+$("set-league").addEventListener("change", (event) => {
+  let league = event.target.value;
+  if (league === OTHER_LEAGUE) {
+    league = (prompt("League name, exactly as the trade site shows it:", current.league) || "").trim();
+    if (!league) {
+      event.target.value = current.league;
+      return;
+    }
+  }
+  saveSettings({ league });
+});
+$("set-status").addEventListener("change", (event) => saveSettings({ listing_status: event.target.value }));
+$("set-limit").addEventListener("change", (event) => {
+  const value = Math.max(1, Math.min(50, parseInt(event.target.value, 10) || current.fetch_limit));
+  saveSettings({ fetch_limit: value });
+});
+$("save-sessid").addEventListener("click", () => saveSettings({ poesessid: $("set-sessid").value.trim() }));
+$("refresh-leagues").addEventListener("click", loadLeagues);
 
 async function estimate() {
   const itemText = $("item-text").value;
@@ -168,4 +291,4 @@ $("item-text").addEventListener("keydown", (event) => {
   if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) estimate();
 });
 
-loadStatus();
+loadSettings();

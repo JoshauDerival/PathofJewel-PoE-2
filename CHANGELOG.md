@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Windows desktop app: `PathOfJewel.exe`, built by `scripts/build_exe.ps1`, which opens the UI in its own window with no Python needed.
+- Settings bar in the web UI and `GET/PUT /settings`: change the league, live or sample data, listing status, fetch limit and POESESSID without restarting. Choices are saved between runs.
+- The UI picks the current league on first run and moves to the new league when a saved one ends.
+
+### Changed
+- The trade stat cache moved from `backend/app/data/cache/` to the user data folder.
+
 ## 1.0.0
 
 ### Added

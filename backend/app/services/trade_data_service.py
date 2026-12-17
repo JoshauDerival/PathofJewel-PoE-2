@@ -1,12 +1,12 @@
 import json
 import time
-from pathlib import Path
 
 from app.core.config import settings
+from app.core.paths import user_data_dir
 from app.services.text_utils import mod_template
 from app.services.trade_client import TradeAPIError, trade_client
 
-CACHE_DIR = Path(__file__).parent.parent / "data" / "cache"
+CACHE_DIR = user_data_dir() / "cache"
 STATS_CACHE_FILE = CACHE_DIR / "trade_stats.json"
 
 

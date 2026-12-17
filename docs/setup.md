@@ -19,3 +19,16 @@ Data files in `backend/app/data/` you may want to edit:
 - `currency_rates.json`: value of each currency in Exalted Orbs.
 - `stat_mapping.json`: keyword → weight (and mock stat id).
 - `mock_trade_listings.json`: sample listings for mock mode.
+
+## Changing settings while the app runs
+
+The league, provider (`poe` or `mock`), listing status, fetch limit, POESESSID and User-Agent can also be changed from the bar at the top of the web UI, or with `PUT /settings`:
+
+```bash
+curl -X PUT http://127.0.0.1:8000/settings -H "Content-Type: application/json" \
+  -d '{"league": "Standard", "provider": "poe", "listing_status": "securable"}'
+```
+
+Changes apply at once and are saved to `settings.json` in the user data folder: `%APPDATA%\PathOfJewel` on Windows, `~/.config/PathOfJewel` elsewhere, or `PATHOFJEWEL_DATA_DIR` if set. Saved values take priority over environment variables and `.env`. Delete the file to go back to them.
+
+The desktop app (`backend/desktop.py`, or `PathOfJewel.exe`) also reads `PATHOFJEWEL_PORT` (default: any free port) and `PATHOFJEWEL_BROWSER=1`, which opens the UI in your web browser instead of a window.

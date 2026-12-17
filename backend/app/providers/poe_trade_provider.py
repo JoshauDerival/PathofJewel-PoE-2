@@ -16,6 +16,9 @@ class PoeTradeProvider:
     def __init__(self):
         self._cache = TTLCache(settings.TRADE_CACHE_TTL)
 
+    def clear_cache(self) -> None:
+        self._cache.clear()
+
     # Raw API calls, kept for the debug endpoints.
     def search_raw(self, query: dict, league: str | None = None) -> dict:
         return trade_client.search(league or settings.POE_LEAGUE, query)

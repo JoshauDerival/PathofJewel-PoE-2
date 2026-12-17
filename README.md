@@ -23,7 +23,23 @@ Copy a jewel in game, paste it in, and Path of Jewel finds comparable listings o
 
 ---
 
-## Quick start
+## Desktop app (Windows)
+
+Run `PathOfJewel.exe`: it opens in its own window and needs no Python. By default it prices against the live trade site. On first start it picks the current league, and if your league later ends it moves to the new one by itself.
+
+Change the league, live or sample data and the listing filter in the bar at the top of the window. Changes apply at once and are saved in `%APPDATA%\PathOfJewel\settings.json`. That folder also holds the stat cache and `pathofjewel.log`.
+
+To build the exe yourself (Python 3.10+ needed for the build only), run this from the repository root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_exe.ps1
+```
+
+The result is `dist\PathOfJewel.exe`. To run the desktop app from source instead: `pip install -r requirements.txt -r requirements-desktop.txt`, then `python desktop.py` in `backend/`.
+
+---
+
+## Quick start (server)
 
 Requires Python 3.10+.
 
@@ -52,7 +68,7 @@ POE_LEAGUE=<current league>
 POE_USER_AGENT=PathOfJewel/1.0 (contact: you@example.com)
 ```
 
-`GET /leagues` lists the valid league names. Use the current league: Standard has very few listings. All options are in [docs/setup.md](docs/setup.md).
+`GET /leagues` lists the valid league names. Use the current league: Standard has very few listings. You can also change the league, the provider and the listing filter from the web UI. Those choices are saved and take priority over `.env`. All options are in [docs/setup.md](docs/setup.md).
 
 ---
 
@@ -83,6 +99,7 @@ The full method is in [docs/pricing.md](docs/pricing.md).
 | POST | `/parse-jewel` | Parse item text only |
 | POST | `/build-trade-query` | Preview the trade search |
 | GET | `/leagues` | Current PoE 2 leagues |
+| GET / PUT | `/settings` | Read or change league, provider and other settings |
 | GET | `/currency-rates` | Exchange rates in use |
 | GET | `/health` | Health check |
 

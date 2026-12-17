@@ -30,7 +30,7 @@
   ```
 
 - **`core/config.py`**: settings from environment variables / `backend/.env`.
-- **`data/`**: stat weights, currency rates, mock listings. `data/cache/` holds the downloaded stat list (gitignored).
+- **`data/`**: stat weights, currency rates, mock listings. The downloaded stat list is cached in the user data folder (`%APPDATA%\PathOfJewel\cache`, or `~/.config/PathOfJewel/cache`).
 
 ## Stat ids
 

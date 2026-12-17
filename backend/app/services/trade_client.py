@@ -45,6 +45,12 @@ class TradeClient:
             self._session = session
         return self._session
 
+    def reset_session(self) -> None:
+        """Drop the HTTP session so the next request uses the current User-Agent and POESESSID."""
+        if self._session is not None:
+            self._session.close()
+        self._session = None
+
     def search(self, league: str, payload: dict) -> dict:
         endpoint = f"search/{settings.POE_REALM}/{quote(league, safe='')}"
         return self._request("POST", endpoint, json=payload)

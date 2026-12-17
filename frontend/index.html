@@ -11,6 +11,38 @@
     <h1>Path of Jewel</h1>
     <p class="tagline">Paste a jewel copied from Path of Exile 2 (hover it, press <kbd>Ctrl</kbd>+<kbd>C</kbd>) to price it against comparable trade listings.</p>
     <p class="status" id="status"></p>
+
+    <form class="settings" id="settings" autocomplete="off" onsubmit="return false">
+      <label>Prices from
+        <select id="set-provider">
+          <option value="poe">Live trade site</option>
+          <option value="mock">Sample listings (offline)</option>
+        </select>
+      </label>
+      <label class="live-only">League
+        <select id="set-league"></select>
+      </label>
+      <button type="button" class="secondary small live-only" id="refresh-leagues" title="Reload the league list from the trade site">↻</button>
+      <label class="live-only">Listings
+        <select id="set-status">
+          <option value="available">Instant buyout or seller online</option>
+          <option value="securable">Instant buyout only</option>
+          <option value="any">Any</option>
+        </select>
+      </label>
+      <details class="more live-only">
+        <summary>More</summary>
+        <label>Listings fetched per estimate
+          <input type="number" id="set-limit" min="1" max="50">
+        </label>
+        <label>POESESSID cookie (only if the trade site asks you to log in)
+          <input type="password" id="set-sessid" placeholder="not set">
+        </label>
+        <button type="button" class="secondary small" id="save-sessid">Save cookie</button>
+        <p class="hint" id="settings-file"></p>
+      </details>
+      <span class="saved" id="saved" hidden>Saved</span>
+    </form>
   </header>
 
   <main>

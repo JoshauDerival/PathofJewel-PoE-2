@@ -1,9 +1,11 @@
 import os
 import sys
+import tempfile
 from pathlib import Path
 
-# Tests always run offline against the mock provider.
+# Tests always run offline against the mock provider, and never read or write the user's saved settings.
 os.environ["TRADE_PROVIDER"] = "mock"
+os.environ["PATHOFJEWEL_DATA_DIR"] = tempfile.mkdtemp(prefix="pathofjewel-tests-")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pytest  # noqa: E402

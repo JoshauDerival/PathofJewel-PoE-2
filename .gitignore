@@ -18,3 +18,8 @@ backend/app/data/cache/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Desktop build
+.venv-build/
+build/
+dist/

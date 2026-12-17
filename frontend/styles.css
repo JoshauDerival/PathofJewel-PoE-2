@@ -129,3 +129,36 @@ tr.unmatched td { color: var(--muted); }
 .note { color: var(--muted); font-size: 0.85rem; margin-top: 1rem; }
 
 footer { color: var(--muted); font-size: 0.8rem; padding: 2rem 1.25rem; }
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.settings label { display: flex; flex-direction: column; gap: 0.2rem; color: var(--muted); }
+.settings select, .settings input {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.3rem 0.4rem;
+  font: inherit;
+}
+.settings select:focus, .settings input:focus { outline: 1px solid var(--gold); }
+.settings.mock .live-only { display: none; }
+.settings .more { flex-basis: 100%; }
+.settings .more summary { cursor: pointer; color: var(--muted); }
+.settings .more[open] { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; }
+.settings .more[open] summary { flex-basis: 100%; }
+.settings .more input[type="password"] { min-width: 18rem; }
+.settings button.small { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+.settings .hint { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 0.8rem; }
+.settings .saved { color: var(--good); align-self: center; }
+.status.warn { color: var(--warn); }

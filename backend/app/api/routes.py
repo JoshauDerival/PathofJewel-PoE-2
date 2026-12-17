@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from app.core.config import settings
 from app.models.item_text import ItemTextRequest
 from app.models.jewel import EstimateResponse, JewelRequest
+from app.models.settings import FIELD_TO_SETTING, SettingsUpdate
 from app.providers.poe_trade_provider import poe_trade_provider
 from app.services.currency_service import currency_service
 from app.services.item_parser_service import item_parser_service
@@ -65,6 +66,41 @@ def estimate_from_text(request: ItemTextRequest):
 @router.post("/build-trade-query")
 def build_trade_query(jewel: JewelRequest):
     return {"trade_query": pricing_service.build_query(jewel)}
+
+
+def settings_view() -> dict:
+    return {
+        "provider": settings.TRADE_PROVIDER,
+        "league": settings.POE_LEAGUE,
+        "league_chosen": settings.league_chosen,
+        "listing_status": settings.POE_LISTING_STATUS,
+        "fetch_limit": settings.POE_FETCH_LIMIT,
+        "poesessid_set": bool(settings.POESESSID),
+        "user_agent": settings.POE_USER_AGENT,
+        "settings_file": str(settings.SETTINGS_FILE),
+    }
+
+
+@router.get("/settings")
+def get_settings():
+    """Current settings. The POESESSID value itself is never returned."""
+    return settings_view()
+
+
+@router.put("/settings")
+def update_settings(update: SettingsUpdate):
+    """Change settings (league, live or sample data, ...). They apply at once and are saved for the next run."""
+    changes = {FIELD_TO_SETTING[field]: value for field, value in update.model_dump(exclude_unset=True).items()}
+    try:
+        settings.update(changes)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+    # Cached listings were found with the old settings; a new User-Agent or cookie needs a new session.
+    poe_trade_provider.clear_cache()
+    if {"POE_USER_AGENT", "POESESSID"} & changes.keys():
+        trade_client.reset_session()
+    return settings_view()
 
 
 @router.get("/currency-rates")
