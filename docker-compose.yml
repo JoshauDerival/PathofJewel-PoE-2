@@ -1,0 +1,10 @@
+services:
+  pathofjewel:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: backend/.env
+        required: false
+    environment:
+      TRADE_PROVIDER: ${TRADE_PROVIDER:-mock}

@@ -1,83 +1,75 @@
 # Installation Guide
 
-This guide walks through setting up **PathofJewel-PoE-2** for local development and usage.
-
 ## Prerequisites
 
-- Python 3.10 or newer
+- Python 3.10 or newer (3.12 recommended)
 - Git
-- Terminal (PowerShell on Windows, bash/zsh on macOS/Linux)
+- Optional: Docker
 
-## 1. Clone repository
+## 1. Clone
 
 ```bash
 git clone https://github.com/JoshauDerival/PathofJewel-PoE-2.git
-cd PathofJewel-PoE-2
+cd PathofJewel-PoE-2/backend
 ```
 
-## 2. Create virtual environment
+## 2. Virtual environment
 
-### macOS/Linux
+macOS/Linux:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### Windows (PowerShell)
+Windows (PowerShell):
 
 ```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-## 3. Upgrade pip toolchain
+## 3. Dependencies
 
 ```bash
-python -m pip install --upgrade pip setuptools wheel
+python -m pip install --upgrade pip
+pip install -r requirements.txt        # to run
+pip install -r requirements-dev.txt    # to develop and test
 ```
 
-## 4. Install dependencies
-
-If `requirements.txt` is present:
+## 4. Configure (optional)
 
 ```bash
-pip install -r requirements.txt
+cp .env.example .env
 ```
 
-If development requirements are present:
+See [setup](setup.md).
+
+## 5. Run
 
 ```bash
-pip install -r requirements-dev.txt
+python -m uvicorn app.main:app --reload
 ```
 
-## 5. Verify environment
+Open http://127.0.0.1:8000/ui.
 
-```bash
-python --version
-pip --version
-```
-
-## 6. Run tests (if available)
+## 6. Test
 
 ```bash
 pytest -q
 ```
 
-## Common setup issues
+## Docker instead
 
-### Command not found: python
+From the repository root:
 
-Try `python3` (macOS/Linux) or `py` (Windows).
-
-### PowerShell script execution policy blocks activation
-
-Run PowerShell as admin and execute:
-
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```bash
+docker compose up --build
 ```
 
-### Build failures on dependency install
+## Common issues
 
-Ensure pip/setuptools/wheel are up to date, then retry.
+- **`python` not found:** try `python3` (macOS/Linux) or `py` (Windows).
+- **PowerShell blocks `Activate.ps1`:** run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`.
+- **`ModuleNotFoundError: app`:** run uvicorn from the `backend` folder.
+- **Live mode finds no listings:** set `POE_LEAGUE` to the current league; `Standard` is nearly empty.

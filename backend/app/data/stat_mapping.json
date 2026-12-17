@@ -1,34 +1,27 @@
 {
-  "maximum life": {
-    "id": "explicit.maximum_life",
-    "weight": 10
-  },
-  "fire damage": {
-    "id": "explicit.fire_damage",
-    "weight": 8
-  },
-  "cold damage": {
-    "id": "explicit.cold_damage",
-    "weight": 8
-  },
-  "lightning damage": {
-    "id": "explicit.lightning_damage",
-    "weight": 8
-  },
-  "critical": {
-    "id": "explicit.critical",
-    "weight": 9
-  },
-  "attack speed": {
-    "id": "explicit.attack_speed",
-    "weight": 9
-  },
-  "cast speed": {
-    "id": "explicit.cast_speed",
-    "weight": 9
-  },
-  "resistance": {
-    "id": "explicit.resistance",
-    "weight": 6
-  }
+  "maximum life": { "id": "explicit.maximum_life", "weight": 10 },
+  "maximum mana": { "id": "explicit.maximum_mana", "weight": 5 },
+  "maximum energy shield": { "id": "explicit.maximum_energy_shield", "weight": 7 },
+  "life regeneration": { "id": "explicit.life_regeneration", "weight": 5 },
+  "life leech": { "id": "explicit.life_leech", "weight": 6 },
+  "mana regeneration": { "id": "explicit.mana_regeneration", "weight": 5 },
+  "fire damage": { "id": "explicit.fire_damage", "weight": 8 },
+  "cold damage": { "id": "explicit.cold_damage", "weight": 8 },
+  "lightning damage": { "id": "explicit.lightning_damage", "weight": 8 },
+  "chaos damage": { "id": "explicit.chaos_damage", "weight": 8 },
+  "physical damage": { "id": "explicit.physical_damage", "weight": 8 },
+  "elemental damage": { "id": "explicit.elemental_damage", "weight": 7 },
+  "spell damage": { "id": "explicit.spell_damage", "weight": 8 },
+  "minion": { "id": "explicit.minion", "weight": 7 },
+  "critical": { "id": "explicit.critical", "weight": 9 },
+  "attack speed": { "id": "explicit.attack_speed", "weight": 9 },
+  "cast speed": { "id": "explicit.cast_speed", "weight": 9 },
+  "skill speed": { "id": "explicit.skill_speed", "weight": 9 },
+  "projectile": { "id": "explicit.projectile", "weight": 6 },
+  "area of effect": { "id": "explicit.area_of_effect", "weight": 6 },
+  "accuracy": { "id": "explicit.accuracy", "weight": 4 },
+  "armour": { "id": "explicit.armour", "weight": 4 },
+  "evasion": { "id": "explicit.evasion", "weight": 4 },
+  "stun": { "id": "explicit.stun", "weight": 3 },
+  "resistance": { "id": "explicit.resistance", "weight": 6 }
 }

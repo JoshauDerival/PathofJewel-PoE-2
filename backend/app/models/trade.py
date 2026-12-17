@@ -1,5 +1,4 @@
-from pydantic import BaseModel
-from typing import List, Optional
+from pydantic import BaseModel, Field
 
 
 class TradePrice(BaseModel):
@@ -8,19 +7,27 @@ class TradePrice(BaseModel):
 
 
 class TradeSeller(BaseModel):
-    name: Optional[str] = None
+    name: str | None = None
     online: bool = False
 
 
+class ListingAttribute(BaseModel):
+    id: str
+    value: float | None = None
+
+
 class TradeListing(BaseModel):
+    """A listing normalized to one shape, whichever provider it came from."""
+
     id: str
     price: TradePrice
-    seller: Optional[TradeSeller] = None
-    item_level: Optional[int] = None
-    attributes: List[str] = []
+    seller: TradeSeller | None = None
+    item_level: int | None = None
+    attributes: list[ListingAttribute] = Field(default_factory=list)
+    mods: list[str] = Field(default_factory=list)
     similarity: float = 0.0
 
 
 class TradeSearchResult(BaseModel):
-    listings: List[TradeListing]
+    listings: list[TradeListing]
     total_results: int

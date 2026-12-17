@@ -19,18 +19,13 @@ Use descriptive prefixes:
 
 ## Local quality checks
 
-Run before opening a PR:
+Run from `backend/` before opening a PR (CI runs the same checks):
 
 ```bash
+pip install -r requirements-dev.txt
 ruff check .
-black .
+ruff format .
 pytest -q
-```
-
-If type checking is enabled:
-
-```bash
-mypy src
 ```
 
 ## Pull request checklist

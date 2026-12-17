@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Path of Jewel – PoE 2 jewel pricer</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Path of Jewel</h1>
+    <p class="tagline">Paste a jewel copied from Path of Exile 2 (hover it, press <kbd>Ctrl</kbd>+<kbd>C</kbd>) to price it against comparable trade listings.</p>
+    <p class="status" id="status"></p>
+  </header>
+
+  <main>
+    <section class="panel input-panel">
+      <label for="item-text">Item text</label>
+      <textarea id="item-text" spellcheck="false" placeholder="Item Class: Jewels&#10;Rarity: Rare&#10;Grim Bane&#10;Ruby&#10;--------&#10;Item Level: 82&#10;--------&#10;+7% increased Maximum Life&#10;14% increased Fire Damage&#10;10% increased Critical Hit Chance"></textarea>
+      <div class="actions">
+        <button id="estimate-btn" type="button">Estimate price</button>
+        <button id="example-btn" type="button" class="secondary">Load example</button>
+      </div>
+      <p class="error" id="error" role="alert" hidden></p>
+    </section>
+
+    <section class="panel result-panel" id="result" hidden>
+      <div class="price-card">
+        <div>
+          <div class="label">Estimated value</div>
+          <div class="price" id="price">–</div>
+          <div class="sub" id="range"></div>
+        </div>
+        <div>
+          <div class="label">List it at</div>
+          <div class="price recommended" id="recommended">–</div>
+          <div class="sub">a small undercut, to sell quickly</div>
+        </div>
+        <div>
+          <div class="label">Confidence</div>
+          <div class="confidence"><span id="confidence-label">–</span></div>
+          <div class="meter"><div id="confidence-bar"></div></div>
+        </div>
+      </div>
+
+      <h2>Why this price</h2>
+      <ul id="reasons"></ul>
+
+      <h2>Your jewel</h2>
+      <p class="jewel-head" id="jewel-head"></p>
+      <table>
+        <thead><tr><th>Modifier</th><th>Value</th><th>Weight</th><th>Trade stat</th></tr></thead>
+        <tbody id="stats"></tbody>
+      </table>
+
+      <h2>Comparable listings</h2>
+      <table>
+        <thead><tr><th>Price</th><th>In ex</th><th>Similarity</th><th>iLvl</th><th>Seller</th></tr></thead>
+        <tbody id="matches"></tbody>
+      </table>
+      <p class="note" id="note"></p>
+    </section>
+  </main>
+
+  <footer>Not affiliated with or endorsed by Grinding Gear Games. Currency rates are approximate.</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

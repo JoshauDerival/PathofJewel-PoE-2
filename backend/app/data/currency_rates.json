@@ -1,0 +1,13 @@
+{
+  "_note": "Approximate value of one unit of each currency, in Exalted Orbs. Prices on the market move: edit these to match the current league.",
+  "exalted": 1,
+  "divine": 250,
+  "chaos": 8,
+  "annul": 4,
+  "vaal": 1,
+  "regal": 0.3,
+  "alch": 0.5,
+  "aug": 0.05,
+  "transmute": 0.02,
+  "mirror": 100000
+}

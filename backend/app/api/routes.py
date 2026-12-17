@@ -1,85 +1,139 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import JSONResponse
 
-from app.models.jewel import JewelRequest
+from app.core.config import settings
 from app.models.item_text import ItemTextRequest
-from app.services.pricing_service import pricing_service
-from app.services.item_parser_service import item_parser_service
-from app.models.jewel import JewelRequest, EstimateResponse
-from app.services.trade_data_service import trade_data_service
+from app.models.jewel import EstimateResponse, JewelRequest
 from app.providers.poe_trade_provider import poe_trade_provider
+from app.services.currency_service import currency_service
+from app.services.item_parser_service import item_parser_service
+from app.services.pricing_service import pricing_service
+from app.services.trade_client import TradeAPIError, TradeRateLimitError, trade_client
+from app.services.trade_data_service import trade_data_service
+from app.services.trade_provider_service import trade_provider_service
 
 router = APIRouter()
+
+
+def trade_error_response(error: TradeAPIError) -> JSONResponse:
+    headers = {}
+    if isinstance(error, TradeRateLimitError):
+        headers["Retry-After"] = str(error.retry_after)
+    return JSONResponse(status_code=error.status_code, content={"detail": str(error)}, headers=headers)
 
 
 @router.get("/")
 def home():
     return {
-        "message": "PoE2 Jewel Pricer API"
+        "message": "PoE2 Jewel Pricer API",
+        "provider": trade_provider_service.name,
+        "league": settings.POE_LEAGUE,
+        "ui": "/ui",
+        "docs": "/docs",
     }
+
+
+@router.get("/health")
+def health():
+    return {"status": "ok"}
 
 
 @router.post("/estimate", response_model=EstimateResponse)
 def estimate(jewel: JewelRequest):
-    return pricing_service.estimate_price(jewel)
+    try:
+        return pricing_service.estimate_price(jewel)
+    except TradeAPIError as error:
+        return trade_error_response(error)
 
 
-@router.post("/parse-jewel")
+@router.post("/parse-jewel", response_model=JewelRequest)
 def parse_jewel(request: ItemTextRequest):
     return item_parser_service.parse_jewel_text(request.item_text)
 
 
 @router.post("/estimate-from-text", response_model=EstimateResponse)
 def estimate_from_text(request: ItemTextRequest):
-    jewel = item_parser_service.parse_jewel_text(request.item_text)
-    return pricing_service.estimate_price(jewel)
+    if not request.item_text.strip():
+        raise HTTPException(status_code=422, detail="item_text is empty. Paste an item copied with Ctrl+C in game.")
+    try:
+        jewel = item_parser_service.parse_jewel_text(request.item_text)
+        return pricing_service.estimate_price(jewel)
+    except TradeAPIError as error:
+        return trade_error_response(error)
+
 
 @router.post("/build-trade-query")
 def build_trade_query(jewel: JewelRequest):
-    search = pricing_service.estimate_price(jewel)
+    return {"trade_query": pricing_service.build_query(jewel)}
 
+
+@router.get("/currency-rates")
+def currency_rates():
+    return currency_service.get_rates()
+
+
+@router.get("/leagues")
+def leagues():
+    """PoE 2 leagues the trade site knows, to pick a value for POE_LEAGUE."""
+    try:
+        data = trade_client.get("data/leagues")
+    except TradeAPIError as error:
+        return trade_error_response(error)
     return {
-        "trade_query": search["debug"]["trade_query"]
+        "configured": settings.POE_LEAGUE,
+        "leagues": [league.get("id") for league in data.get("result", []) if league.get("realm", "poe2") == "poe2"],
     }
+
 
 @router.get("/trade-stats")
 def trade_stats():
-    return trade_data_service.get_stats()
+    try:
+        return trade_data_service.get_stats()
+    except TradeAPIError as error:
+        return trade_error_response(error)
+
 
 @router.get("/trade-stats/search")
-def search_trade_stats(keyword: str):
-    return trade_data_service.search_stats(keyword)
+def search_trade_stats(keyword: str = Query(..., min_length=2)):
+    try:
+        return trade_data_service.search_stats(keyword)
+    except TradeAPIError as error:
+        return trade_error_response(error)
+
 
 @router.post("/poe-search-test")
 def poe_search_test(jewel: JewelRequest):
-    trade_query = pricing_service.estimate_price(jewel)["debug"]["trade_query"]
-    result = poe_trade_provider.search(trade_query)
+    """Runs one live trade search for the jewel and returns the raw result ids."""
+    try:
+        result = poe_trade_provider.search_raw(pricing_service.build_query(jewel))
+    except TradeAPIError as error:
+        return trade_error_response(error)
 
     return {
         "search_id": result.get("id"),
-        "total_results": len(result.get("result", [])),
-        "first_10_result_ids": result.get("result", [])[:10]
+        "total_results": result.get("total", len(result.get("result", []))),
+        "first_10_result_ids": result.get("result", [])[:10],
     }
+
 
 @router.post("/poe-fetch-test")
 def poe_fetch_test(jewel: JewelRequest):
-    trade_query = pricing_service.estimate_price(jewel)["debug"]["trade_query"]
+    """Runs a live search, then fetches and normalizes the first 10 listings."""
+    try:
+        search_result = poe_trade_provider.search_raw(pricing_service.build_query(jewel))
+        search_id = search_result.get("id")
+        result_ids = search_result.get("result", [])[:10]
 
-    search_result = poe_trade_provider.search(trade_query)
+        if not search_id or not result_ids:
+            return {"message": "No trade results found.", "search_id": search_id, "result_ids": result_ids}
 
-    search_id = search_result.get("id")
-    result_ids = search_result.get("result", [])[:10]
+        fetch_result = poe_trade_provider.fetch(result_ids, search_id)
+    except TradeAPIError as error:
+        return trade_error_response(error)
 
-    if not search_id or not result_ids:
-        return {
-            "message": "No trade results found.",
-            "search_id": search_id,
-            "result_ids": result_ids
-        }
-
-    fetch_result = poe_trade_provider.fetch(result_ids, search_id)
-
+    results = fetch_result.get("result", []) or []
     return {
         "search_id": search_id,
-        "fetched_count": len(fetch_result.get("result", [])),
-        "results": fetch_result.get("result", [])
+        "fetched_count": len(results),
+        "results": [poe_trade_provider.normalize(entry) for entry in results],
     }

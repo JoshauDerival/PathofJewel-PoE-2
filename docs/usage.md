@@ -1,62 +1,57 @@
 # Usage Guide
 
-This document describes common ways to run and work with the project.
-
-## Running the project
-
-Depending on your code layout, one of the following may apply:
+## Start the server
 
 ```bash
-python -m src
+cd backend
+python -m uvicorn app.main:app --reload
 ```
 
+Or with Docker, from the repository root:
+
 ```bash
-python main.py
+docker compose up --build
 ```
 
+Then open:
+
+- **Web UI:** http://127.0.0.1:8000/ui
+- **API docs:** http://127.0.0.1:8000/docs
+
+## Price a jewel
+
+1. In Path of Exile 2, hover the jewel and press **Ctrl+C**.
+2. Paste it into the web UI and press **Estimate price** (or **Ctrl+Enter**).
+
+The result shows the estimated value, a suggested listing price, a confidence score, why that price was chosen, and the comparable listings (hover a row to see its mods; struck-through rows are outliers that were ignored).
+
+From the command line:
+
 ```bash
-python scripts/run.py
+curl -X POST http://127.0.0.1:8000/estimate-from-text \
+  -H "Content-Type: application/json" \
+  -d '{"item_text": "Ruby\nItem Level: 80\n+7% increased Maximum Life\n14% increased Fire Damage"}'
 ```
 
-Update this section with the exact command that matches your repository entrypoint.
+## Live prices
 
-## Example development workflow
+By default the server prices against sample listings. For real prices, put this in `backend/.env`:
 
-1. Activate environment
-2. Pull latest changes
-3. Run formatter/linter
-4. Run tests
-5. Execute app/scripts
+```
+TRADE_PROVIDER=poe
+POE_LEAGUE=<current league>
+POE_USER_AGENT=PathOfJewel/1.0 (contact: you@example.com)
+```
 
-## Suggested commands
+`GET /leagues` lists valid league names. See [setup](setup.md) for every option.
 
-### Lint
+## Development
 
 ```bash
+cd backend
+pip install -r requirements-dev.txt
 ruff check .
-```
-
-### Format
-
-```bash
-black .
-```
-
-### Test
-
-```bash
 pytest -q
 ```
 
-## Logging and debugging
-
-- Use environment variables to set log level (e.g. `DEBUG`, `INFO`).
-- Keep reproducible command examples for bug reports.
-
-## Output handling
-
-If your workflows generate artifacts (JSON/CSV/logs), document:
-
-- output directory
-- naming conventions
-- cleanup policy
+Tests run offline: they use the mock provider and fake trade responses.

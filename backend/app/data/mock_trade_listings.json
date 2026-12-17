@@ -1,46 +1,62 @@
 [
-  {
-    "price": 8,
-    "currency": "exalted",
+  { "price": 8, "currency": "exalted", "item_level": 82,
     "attributes": [
-      "explicit.maximum_life",
-      "explicit.fire_damage",
-      "explicit.critical"
-    ]
-  },
-  {
-    "price": 6,
-    "currency": "exalted",
+      { "id": "explicit.maximum_life", "value": 7 },
+      { "id": "explicit.fire_damage", "value": 14 },
+      { "id": "explicit.critical", "value": 10 }
+    ] },
+  { "price": 6, "currency": "exalted", "item_level": 79,
     "attributes": [
-      "explicit.maximum_life",
-      "explicit.fire_damage"
-    ]
-  },
-  {
-    "price": 12,
-    "currency": "exalted",
+      { "id": "explicit.maximum_life", "value": 6 },
+      { "id": "explicit.fire_damage", "value": 12 }
+    ] },
+  { "price": 12, "currency": "exalted", "item_level": 84,
     "attributes": [
-      "explicit.maximum_life",
-      "explicit.fire_damage",
-      "explicit.attack_speed"
-    ]
-  },
-  {
-    "price": 3,
-    "currency": "exalted",
+      { "id": "explicit.maximum_life", "value": 8 },
+      { "id": "explicit.fire_damage", "value": 15 },
+      { "id": "explicit.attack_speed", "value": 4 }
+    ] },
+  { "price": 3, "currency": "exalted", "item_level": 70,
     "attributes": [
-      "explicit.resistance",
-      "explicit.fire_damage"
-    ]
-  },
-  {
-    "price": 15,
-    "currency": "exalted",
+      { "id": "explicit.resistance", "value": 12 },
+      { "id": "explicit.fire_damage", "value": 9 }
+    ] },
+  { "price": 15, "currency": "exalted", "item_level": 83,
     "attributes": [
-      "explicit.maximum_life",
-      "explicit.fire_damage",
-      "explicit.critical",
-      "explicit.attack_speed"
-    ]
-  }
+      { "id": "explicit.maximum_life", "value": 8 },
+      { "id": "explicit.fire_damage", "value": 16 },
+      { "id": "explicit.critical", "value": 12 },
+      { "id": "explicit.attack_speed", "value": 4 }
+    ] },
+  { "price": 1, "currency": "chaos", "item_level": 81,
+    "attributes": [
+      { "id": "explicit.maximum_life", "value": 7 },
+      { "id": "explicit.fire_damage", "value": 13 },
+      { "id": "explicit.critical", "value": 9 }
+    ] },
+  { "price": 2, "currency": "divine", "item_level": 82,
+    "attributes": [
+      { "id": "explicit.maximum_life", "value": 7 },
+      { "id": "explicit.fire_damage", "value": 14 },
+      { "id": "explicit.critical", "value": 11 }
+    ] },
+  { "price": 10, "currency": "exalted", "item_level": 80,
+    "attributes": [
+      { "id": "explicit.critical", "value": 12 },
+      { "id": "explicit.attack_speed", "value": 4 },
+      { "id": "explicit.minion", "value": 10 }
+    ] },
+  { "price": 5, "currency": "exalted", "item_level": 76,
+    "attributes": [
+      { "id": "explicit.cold_damage", "value": 14 },
+      { "id": "explicit.cast_speed", "value": 3 },
+      { "id": "explicit.spell_damage", "value": 12 }
+    ] },
+  { "price": 9, "currency": "exalted", "item_level": 82,
+    "attributes": [
+      { "id": "explicit.maximum_life", "value": 6 },
+      { "id": "explicit.critical", "value": 10 },
+      { "id": "explicit.fire_damage", "value": 11 },
+      { "id": "explicit.resistance", "value": 10 }
+    ] }
 ]
